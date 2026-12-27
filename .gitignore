@@ -1,0 +1,15 @@
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.env
+*.exe
+*.apk
+*.zip
+*.o
+*.class
+*.dex
+node_modules/
+build/
+payload.zip
