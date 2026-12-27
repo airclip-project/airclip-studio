@@ -66,7 +66,7 @@ const REG_PATH:&str="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Ai
 fn hkcu()->H{0x80000001u32 as i32 as isize as H}
 fn register(dir:&Path){unsafe{
  let mut key=null();if RegCreateKeyExW(hkcu(),w(REG_PATH).as_ptr(),0,std::ptr::null(),0,0x20006,null(),&mut key,std::ptr::null_mut())!=0{return}
- for (name,value) in [("DisplayName","AirClip Studio".to_string()),("DisplayVersion","1.4.0".into()),("Publisher","AirClip".into()),("InstallLocation",dir.to_string_lossy().into_owned()),("UninstallString",format!("\"{}\"",dir.join("Uninstall.exe").display()))]{
+ for (name,value) in [("DisplayName","AirClip Studio".to_string()),("DisplayVersion","1.4.1".into()),("Publisher","AirClip".into()),("InstallLocation",dir.to_string_lossy().into_owned()),("UninstallString",format!("\"{}\"",dir.join("Uninstall.exe").display()))]{
   let buf=w(&value);RegSetValueExW(key,w(name).as_ptr(),0,1,buf.as_ptr() as *const u8,(buf.len()*2) as u32);
  }
  for name in ["NoModify","NoRepair"]{let v=1u32;RegSetValueExW(key,w(name).as_ptr(),0,4,&v as *const u32 as *const u8,4);}
@@ -86,15 +86,91 @@ fn unpack(to:&Path)->Result<(),String>{
 }
 trait Hidden{fn creation_flags_hidden(&mut self)->&mut Self;}
 impl Hidden for Command{fn creation_flags_hidden(&mut self)->&mut Self{use std::os::windows::process::CommandExt;self.creation_flags(0x08000000)}}
+// Only processes whose executable is inside this exact installation are stopped.
+#[cfg(not(uninstaller))]
+mod running {
+ use super::*;
+ use std::time::Duration;
+ #[repr(C)] struct Entry {
+  size:u32,usage:u32,pid:u32,heap:usize,module:u32,threads:u32,parent:u32,
+  priority:i32,flags:u32,exe:[u16;260]
+ }
+ #[link(name="kernel32")] extern "system" {
+  fn CreateToolhelp32Snapshot(flags:u32,pid:u32)->H;
+  fn Process32FirstW(snapshot:H,entry:*mut Entry)->i32;
+  fn Process32NextW(snapshot:H,entry:*mut Entry)->i32;
+  fn OpenProcess(access:u32,inherit:i32,pid:u32)->H;
+  fn QueryFullProcessImageNameW(process:H,flags:u32,name:*mut u16,size:*mut u32)->i32;
+  fn WaitForSingleObject(handle:H,ms:u32)->u32;
+  fn TerminateProcess(process:H,code:u32)->i32;
+  fn CloseHandle(handle:H)->i32;
+ }
+ #[link(name="user32")] extern "system" {
+  fn EnumWindows(callback:unsafe extern "system" fn(H,isize)->i32,param:isize)->i32;
+  fn GetWindowThreadProcessId(window:H,pid:*mut u32)->u32;
+ }
+ struct Handle(H);
+ impl Drop for Handle {fn drop(&mut self){unsafe{CloseHandle(self.0);}}}
+ unsafe extern "system" fn close_window(window:H,pid:isize)->i32{
+  let mut owner=0;GetWindowThreadProcessId(window,&mut owner);
+  if owner==pid as u32{PostMessageW(window,0x0010,0,0);}1
+ }
+ fn normalized(path:&Path)->String{
+  let s=path.to_string_lossy().replace('/',"\\").to_lowercase();
+  s.strip_prefix("\\\\?\\").unwrap_or(&s).to_string()
+ }
+ pub fn close(dir:&Path)->Result<(),String>{unsafe{
+  let targets=["AirClip.exe","tools/ffmpeg.exe","tools/ffprobe.exe","Uninstall.exe"]
+   .map(|name|normalized(&dir.join(name)));
+  let snapshot=CreateToolhelp32Snapshot(2,0);
+  if snapshot as isize == -1{return Err("Could not check running AirClip processes.".into())}
+  let snapshot=Handle(snapshot);
+  let mut entry:Entry=std::mem::zeroed();entry.size=std::mem::size_of::<Entry>() as u32;
+  let mut found=Vec::new();
+  let mut more=Process32FirstW(snapshot.0,&mut entry);
+  while more!=0{
+   // The process name is only a fast filter. The full path decides ownership.
+   let n=entry.exe.iter().position(|v|*v==0).unwrap_or(entry.exe.len());
+   let name=String::from_utf16_lossy(&entry.exe[..n]).to_lowercase();
+   if ["airclip.exe","ffmpeg.exe","ffprobe.exe","uninstall.exe"].contains(&name.as_str())
+      && entry.pid!=std::process::id(){
+    let h=OpenProcess(0x1000|0x100000|1,0,entry.pid);
+    if !h.is_null(){
+     let h=Handle(h);let mut buf=[0u16;32768];let mut len=buf.len() as u32;
+     if QueryFullProcessImageNameW(h.0,0,buf.as_mut_ptr(),&mut len)!=0
+      && targets.contains(&normalized(Path::new(&String::from_utf16_lossy(&buf[..len as usize])))){
+      found.push((entry.pid,h));
+     }
+    }
+   }
+   more=Process32NextW(snapshot.0,&mut entry);
+  }
+  // Give the editor a chance to save and exit before ending a stuck process.
+  for (pid,_) in &found{EnumWindows(close_window,*pid as isize);}
+  for (_,h) in found{
+   if WaitForSingleObject(h.0,6000)==258{
+    if TerminateProcess(h.0,1)==0||WaitForSingleObject(h.0,5000)!=0{
+     return Err("A running AirClip process could not be closed. Close it and retry setup.".into())
+    }
+   }
+  }
+  // Allow file handles from recently exited processes to be released.
+  std::thread::sleep(Duration::from_millis(250));Ok(())
+ }}
+}
 #[cfg(not(uninstaller))]
 fn install(link:bool)->Result<String,String>{
  let dir=install_dir()?;let stage=temp()?;
- let result=(||{unpack(&stage)?;fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
+ let result=(||{unpack(&stage)?;
+  for f in FILES{if !stage.join(f).is_file(){return Err(format!("Setup is missing {f}. Download it again."))}}
+  running::close(&dir)?;
+  fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
   for f in FILES.iter().filter(|f|**f!="AirClip.exe").chain(std::iter::once(&"AirClip.exe")){
    let dest=dir.join(f);if let Some(p)=dest.parent(){fs::create_dir_all(p).map_err(|e|e.to_string())?;}
-   fs::copy(stage.join(f),&dest).map_err(|e|format!("Could not install {f}. Close AirClip if it is running. {e}"))?;
+   fs::copy(stage.join(f),&dest).map_err(|e|format!("Could not replace {f}. Close AirClip and retry setup. {e}"))?;
   }
-  register(&dir);let mut note=String::new();
+  #[cfg(not(installer_test))] register(&dir);
+  let mut note=String::new();
   if link{if let Err(e)=shortcut(&dir){note=e;}}Ok(note)
  })();let _=fs::remove_dir_all(stage);result
 }
@@ -153,7 +229,7 @@ unsafe fn page(ui:&mut Ui,hw:H){
   0=>{
    control(ui,hw,"STATIC","Install AirClip Studio on this computer.",0,254,109,490,28,11,ui.font);
    control(ui,hw,"STATIC","Your local video editor includes a timeline, motion blur,\noptical-flow slow motion and 1080p exports.",0,254,148,490,62,11,ui.font);
-   control(ui,hw,"STATIC","Installation is for your Windows account.",0,254,244,490,30,11,ui.font);
+   control(ui,hw,"STATIC","Setup can reinstall over an existing installation.\nRunning AirClip windows will be closed.",0,254,232,490,62,11,ui.font);
   }
   1=>{
    control(ui,hw,"STATIC","INSTALL LOCATION",0,254,110,490,22,12,ui.small);
@@ -161,6 +237,7 @@ unsafe fn page(ui:&mut Ui,hw:H){
    control(ui,hw,"STATIC",&d,0,254,139,490,40,11,ui.font);
    ui.choice=true;
    ui.check=control(ui,hw,"BUTTON","Create a desktop shortcut",0x1000b,254,210,470,40,2,ui.font);
+   control(ui,hw,"STATIC","Save your work first. Setup will close AirClip and may\nend it if it does not close within a few seconds.",0,254,272,490,55,11,ui.font);
   }
   2=>{control(ui,hw,"STATIC","Extracting video tools and editor files. Please wait.",0,254,112,490,50,11,ui.font);}
   _=>{
@@ -247,6 +324,14 @@ unsafe extern "system" fn wnd(hw:H,m:u32,wp:usize,lp:isize)->L{
 }
 
 fn main(){
+ #[cfg(all(installer_test,not(uninstaller)))] {
+  if std::env::args().any(|a|a=="--test-install"){
+   match install(false){Ok(_)=>std::process::exit(0),Err(e)=>{
+    if let Some(p)=std::env::var_os("AIRCLIP_TEST_ERROR"){let _=fs::write(p,e);}
+    std::process::exit(1)
+   }}
+  }
+ }
  #[cfg(uninstaller)] {
   let args:Vec<_>=std::env::args().collect();
   if args.iter().any(|a|a=="--remove"){let r=remove();unsafe{MessageBoxW(null(),w(&r.err().unwrap_or_else(||"AirClip was uninstalled.".into())).as_ptr(),w("AirClip").as_ptr(),0x40);}return}

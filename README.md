@@ -43,4 +43,8 @@ requires JDK 21 and Android SDK 35 platform and build tools. It creates a
 local test signing key if none is present. Retain the original private key
 separately for updates to the existing APK. Never commit signing keys.
 
-The Windows installer is unsigned. The Android APK is a signed test build.
+The Windows installer is unsigned. Setup 1.4.1 can reinstall over an existing
+installation. Save your work before installing. Setup closes running AirClip
+processes from the installation folder and may end them if they do not exit
+within six seconds. Imported media and saved projects are left in place.
+The Android APK is a signed test build.
