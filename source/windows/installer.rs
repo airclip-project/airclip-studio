@@ -66,7 +66,7 @@ const REG_PATH:&str="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Ai
 fn hkcu()->H{0x80000001u32 as i32 as isize as H}
 fn register(dir:&Path){unsafe{
  let mut key=null();if RegCreateKeyExW(hkcu(),w(REG_PATH).as_ptr(),0,std::ptr::null(),0,0x20006,null(),&mut key,std::ptr::null_mut())!=0{return}
- for (name,value) in [("DisplayName","AirClip Studio".to_string()),("DisplayVersion","1.4.1".into()),("Publisher","AirClip".into()),("InstallLocation",dir.to_string_lossy().into_owned()),("UninstallString",format!("\"{}\"",dir.join("Uninstall.exe").display()))]{
+ for (name,value) in [("DisplayName","AirClip Studio".to_string()),("DisplayVersion","1.5.0".into()),("Publisher","AirClip".into()),("InstallLocation",dir.to_string_lossy().into_owned()),("UninstallString",format!("\"{}\"",dir.join("Uninstall.exe").display()))]{
   let buf=w(&value);RegSetValueExW(key,w(name).as_ptr(),0,1,buf.as_ptr() as *const u8,(buf.len()*2) as u32);
  }
  for name in ["NoModify","NoRepair"]{let v=1u32;RegSetValueExW(key,w(name).as_ptr(),0,4,&v as *const u32 as *const u8,4);}

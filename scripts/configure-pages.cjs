@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const repo=process.argv[2];
 if(!repo||!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))throw Error('Usage: node scripts/configure-pages.cjs OWNER/REPO');
-const file=path.join(__dirname,'..','docs','index.html');
+const file=path.join(__dirname,'..','docs','clip.html');
 let html=fs.readFileSync(file,'utf8');
 const base='https://github.com/'+repo+'/releases/latest/download/';
 html=html.replace(/href="(?:downloads\/[^"]+|https:\/\/github\.com\/[^"]+\/releases\/latest\/download\/AirClip-Windows-Setup\.exe)"/,'href="'+base+'AirClip-Windows-Setup.exe"');

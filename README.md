@@ -1,4 +1,14 @@
-# AirClip Studio
+# Air Creative Suite
+
+The GitHub Pages site includes AirClip video editing, AirPhoto photo
+adjustments, AirAudio trimming and WAV export, and AirDesign poster creation.
+The photo, audio and design tools run in the browser and process files locally.
+Their outputs can be downloaded directly.
+
+Windows Setup 1.5.0 includes timeline FPS settings from 1 to 240, additional
+aspect ratios and export sizes through 8K. High settings can require substantial
+time, memory and storage. Frame interpolation is needed to synthesize frames
+when slowing footage beyond its recorded frame rate.
 
 AirClip is a local-first video editor. The web app stores clips in the
 visitor's browser. The Windows Studio installer and Android APK are published

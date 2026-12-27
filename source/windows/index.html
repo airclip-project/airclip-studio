@@ -24,7 +24,7 @@
   </div>
  </aside>
  <section class="player-panel">
-  <div class="panel-head"><strong>Viewer</strong><button id="renderPreview">Render preview</button><select id="previewResolution" aria-label="Preview resolution"><option value="1080">1080p</option><option value="720">720p</option></select><button id="exitPreview" hidden>Back to edit</button><button id="guides" title="Toggle rule of thirds">Guides</button><button id="scopes" title="Toggle video scopes">Scopes</button><select id="aspect" title="Canvas aspect ratio" aria-label="Canvas aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option></select></div>
+  <div class="panel-head"><strong>Viewer</strong><button id="renderPreview">Render preview</button><select id="previewResolution" aria-label="Preview resolution"><option value="1080">1080p</option><option value="720">720p</option></select><button id="exitPreview" hidden>Back to edit</button><button id="guides" title="Toggle rule of thirds">Guides</button><button id="scopes" title="Toggle video scopes">Scopes</button><select id="aspect" title="Canvas aspect ratio" aria-label="Canvas aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>4:5</option><option>21:9</option></select></div>
   <div class="stage" id="stage"><div class="screen" id="screen">
    <video id="video" playsinline preload="auto"></video><img id="image" alt="">
    <video id="video2" playsinline preload="auto"></video><img id="image2" alt="">
@@ -40,7 +40,7 @@
 </main>
 <div class="divider" id="divider" title="Drag to resize timeline"></div>
 <section class="timeline" id="timeline">
- <div class="timeline-head"><div class="tool-group" id="timelineTools"></div><div class="zoom"><button id="fitTimeline" title="Fit timeline to window">Fit</button><span>−</span><input type="range" id="zoom" min="15" max="150" value="45" aria-label="Timeline zoom"><span>+</span></div></div>
+ <div class="timeline-head"><div class="tool-group" id="timelineTools"></div><div class="zoom"><label>Timeline fps <input id="timelineFps" type="number" min="1" max="240" step="1" value="60" style="width:60px"></label><button id="fitTimeline" title="Fit timeline to window">Fit</button><span>−</span><input type="range" id="zoom" min="15" max="150" value="45" aria-label="Timeline zoom"><span>+</span></div></div>
  <div class="timeline-scroll" id="timelineScroll"><div id="timelineInner" class="timeline-inner"></div></div>
 </section>
 <footer class="status-bar"><span><i></i> AirClip Studio</span><span id="statusWorkspace">Edit workspace</span><span>Local project</span></footer>
@@ -56,8 +56,8 @@
 <input id="mediaInput" type="file" accept="video/*,audio/*,image/*,.mkv,.flac,.ts" multiple hidden>
 <div class="modal-back" id="exportModal" hidden><div class="modal"><div class="section-title"><strong>Export video</strong><button class="quiet" id="closeExport">×</button></div>
  <p class="muted">Choose your output settings.</p>
- <label>Resolution<select id="resolution"><option value="1080">1080p · Full HD</option><option value="720">720p · HD</option><option value="1440">1440p · QHD</option><option value="2160">2160p · 4K</option></select></label>
- <label>Frame rate<select id="fps"><option value="60">60 fps</option><option value="30">30 fps</option><option value="24">24 fps</option><option value="25">25 fps</option><option value="50">50 fps</option></select></label>
+ <label>Resolution<select id="resolution"><option value="1080">1080p · Full HD</option><option value="480">480p</option><option value="720">720p · HD</option><option value="1440">1440p · QHD</option><option value="2160">2160p · 4K</option><option value="4320">4320p · 8K</option></select></label>
+ <label>Frame rate (1–240 fps)<input id="fps" type="number" min="1" max="240" step="1" value="60"></label>
  <label>Quality<select id="quality"><option value="20">Balanced</option><option value="17">High quality</option><option value="24">Smaller file</option></select></label>
  <label>Encoder<select id="encoder"><option value="gpu">NVIDIA GPU · fallback to CPU</option><option value="cpu">CPU · H.264</option></select></label>
  <div id="exportProgress" hidden><div class="progress"><i id="progressBar"></i></div><p id="jobStatus" class="muted"></p></div>

@@ -215,9 +215,10 @@ fn render(app:&Arc<App>,body:&str,output:&Path,job:&Job,id:&str)->Result<(),Stri
  for line in body.lines(){let m=form(line);match val(&m,"type"){"settings"=>settings=m,"video"=>videos.push(m),"audio"=>audios.push(m),"text"=>titles.push(m),"layer"=>layers.push(m),_=>{}}}
  if videos.is_empty(){return Err("Add a video or image to the timeline first.".into())}
  if videos.len()>100||audios.len()>30||titles.len()>300||layers.len()>8{return Err("Timeline is too large for this version.".into())}
- let short=match val(&settings,"resolution"){"1080"=>1080,"1440"=>1440,"2160"=>2160,_=>720};
- let (width,height)=match val(&settings,"aspect"){"9:16"=>(short,short*16/9),"1:1"=>(short,short),"4:3"=>(short*4/3,short),_=>(short*16/9,short)};
- let fps=match val(&settings,"fps"){"24"=>24,"25"=>25,"50"=>50,"60"=>60,_=>30};let want_gpu=val(&settings,"encoder")=="gpu";
+ let short=match val(&settings,"resolution"){"480"=>480,"1080"=>1080,"1440"=>1440,"2160"=>2160,"4320"=>4320,_=>720};
+ let (ar,br)=match val(&settings,"aspect"){"9:16"=>(9,16),"1:1"=>(1,1),"4:3"=>(4,3),"3:4"=>(3,4),"4:5"=>(4,5),"21:9"=>(21,9),_=>(16,9)};
+ let (width,height)=if ar>=br{(short*ar/br/2*2,short)}else{(short,short*br/ar/2*2)};
+ let fps=val(&settings,"fps").parse::<u32>().unwrap_or(30).clamp(1,240);let want_gpu=val(&settings,"encoder")=="gpu";
  let quality=match val(&settings,"quality"){"17"=>"17","24"=>"24",_=>"20"};
  let dir=app.cache.join(format!("render-{id}"));fs::create_dir(&dir).map_err(|e|e.to_string())?;
  let partial=output.parent().unwrap_or(Path::new(".")).join(format!(".airclip-{id}.partial.mp4"));

@@ -1,7 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.join(__dirname,'docs');
-const files=['index.html','site.css','app.js','manifest.webmanifest','assets/airclip-logo.png',
+const files=['index.html','clip.html','photo.html','audio.html','design.html','suite.css','suite.js',
+ 'assets/airclip-cloud.svg','assets/airphoto-cloud.svg','assets/airaudio-cloud.svg','assets/airdesign-cloud.svg',
+ 'site.css','app.js','manifest.webmanifest','assets/airclip-logo.png',
  'assets/airclip-icon.png','assets/airclip-mark.png','assets/icon-192.png','assets/icon-512.png'];
 const sw=path.join(root,'sw.js');
 let source=fs.readFileSync(sw,'utf8').replace(/const CACHE='[^']*'/,"const CACHE='VERSION'");

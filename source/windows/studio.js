@@ -36,7 +36,7 @@ const styles=[
  ['Vintage film','fade','grain,vignette',false,'none'],['Color comic','vivid','edges',false,'none']
 ];
 const presetQueries={};
-let media=new Map(), state={aspect:'16:9',videos:[],audio:[],texts:[],layers:[],markers:[]}, selected=null, category='Media', pos=0, playing=false, lastTick=0, scale=45, history=[], future=[], jobId=null, currentMedia=['',''], audioPlayers=new Map(), pipPlayers=new Map(), drag=null, toastTimer, unsaved=false, loop=false, snapping=true, clipClipboard=null, importing=false;
+ let media=new Map(), state={aspect:'16:9',fps:60,videos:[],audio:[],texts:[],layers:[],markers:[]}, selected=null, category='Media', pos=0, playing=false, lastTick=0, scale=45, history=[], future=[], jobId=null, currentMedia=['',''], audioPlayers=new Map(), pipPlayers=new Map(), drag=null, toastTimer, unsaved=false, loop=false, snapping=true, clipClipboard=null, importing=false;
 let catalogId=null, saveTimer=null, saveQueue=Promise.resolve(), revision=0, projects=[];
 const newCatalogId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 function projectData(){return {version:1,name:$('projectName').value.trim()||'Untitled project',state,media:[...media.values()].map(m=>({id:m.id,path:m.path}))};}
@@ -64,7 +64,7 @@ async function showHome(){
 function enterEditor(){$('homeScreen').hidden=true;}
 function createProject(){
  pause();exitRenderedPreview();catalogId=newCatalogId();revision=0;media=new Map();
- state={aspect:'16:9',videos:[],audio:[],texts:[],layers:[],markers:[]};selected=null;pos=0;history=[];future=[];
+  state={aspect:'16:9',fps:60,videos:[],audio:[],texts:[],layers:[],markers:[]};selected=null;pos=0;history=[];future=[];
  $('projectName').value='Untitled project';enterEditor();refresh();dirty();
 }
 async function openCatalog(id){
@@ -428,7 +428,7 @@ function audioLevel(el,volume,pan=0){
  }catch{el.volume=clamp(volume,0,1);}
 }
 function updatePips(force){
- const active=new Set(),box=$('pipOverlays'),ratio=state.aspect==='9:16'?9/16:state.aspect==='1:1'?1:state.aspect==='4:3'?4/3:16/9;
+  const active=new Set(),box=$('pipOverlays'),ratio=aspectRatio(state.aspect);
  state.layers.forEach((c,i)=>{
   const m=media.get(c.id);if(!m||pos<c.at||pos>=c.at+c.out-c.in||(m.kind!=='image'&&m.state!=='ready'))return;
   active.add(c.uid);let entry=pipPlayers.get(c.uid);
@@ -518,9 +518,11 @@ function tick(now){
  }
  requestAnimationFrame(tick);
 }
+function aspectRatio(a){const [w,h]=(a||'16:9').split(':').map(Number);return w>0&&h>0?w/h:16/9;}
 function refresh(){
  const aspect=state.aspect||'16:9';$('aspect').value=aspect;
- document.documentElement.style.setProperty('--ratio',aspect==='9:16'?'0.5625':aspect==='1:1'?'1':aspect==='4:3'?'1.333333':'1.777778');
+ $('timelineFps').value=state.fps||60;
+ document.documentElement.style.setProperty('--ratio',String(aspectRatio(aspect)));
  renderTimeline();renderInspector();renderLibrary();updatePreview(true);updateTransport();
 }
 function exportBody(overrides={}){
@@ -542,7 +544,7 @@ async function restoreProject(p){
   for(const old of p.media){const m=await api('register',params({path:old.path}));mapping.set(old.id,m.id);nextMedia.set(m.id,m);}
   const next=p.state;for(const c of [...next.videos,...(next.audio||[]),...(next.layers||[])]){if(!mapping.has(c.id))throw Error('A source file is missing.');c.id=mapping.get(c.id);}
   media=nextMedia;
-  state={aspect:next.aspect||'16:9',videos:next.videos,audio:next.audio||[],texts:next.texts||[],layers:next.layers||[],markers:next.markers||[]};selected=null;pos=0;history=[];future=[];
+  state={aspect:next.aspect||'16:9',fps:Math.min(240,Math.max(1,Number(next.fps)||60)),videos:next.videos,audio:next.audio||[],texts:next.texts||[],layers:next.layers||[],markers:next.markers||[]};selected=null;pos=0;history=[];future=[];
   $('projectName').value=p.name||'Untitled project';unsaved=false;$('projectName').previousElementSibling.style.background='#687080';refresh();toast('Project opened');
 }
 async function loadProject(){
@@ -579,8 +581,8 @@ async function renderPreview(){
  $('previewBar').style.width='0%';$('previewStatus').textContent='Starting preview';
  try{
   const resolution=$('previewResolution').value;
-  $('previewDescription').textContent='Motion processing can take a while. Rendering '+resolution+'p at 60 fps.';
-  const r=await api('preview',exportBody({resolution,fps:'60'}));jobId=r.id;
+   $('previewDescription').textContent='Motion processing can take a while. Rendering '+resolution+'p at '+(state.fps||60)+' fps.';
+   const r=await api('preview',exportBody({resolution,fps:String(state.fps||60)}));jobId=r.id;
   const poll=async()=>{if(!jobId)return;try{
    const j=await api('job?id='+jobId);$('previewBar').style.width=j.progress+'%';$('previewStatus').textContent=j.status+' · '+Math.round(j.progress)+'%';
    if(j.done){const id=jobId;jobId=null;$('cancelPreview').hidden=true;$('closePreview').hidden=false;
@@ -612,12 +614,13 @@ function init(){
  $('timelineTools').innerHTML=tools.map(([n,label,key],i)=>(i===2?'<span class="tool-sep"></span>':'')+'<button class="tool" id="tool-'+n+'" title="'+key+'">'+icon(n)+'<span class="tool-label">'+label+'</span></button>').join('');
  tools.forEach(([n,, ,fn])=>$('tool-'+n).onclick=fn);
  $('tool-snap').classList.add('active');
- $('play').onclick=togglePlay;$('back').onclick=()=>{exitRenderedPreview();pause();setPos(pos-1/60);};$('forward').onclick=()=>{exitRenderedPreview();pause();setPos(pos+1/60);};
+  $('play').onclick=togglePlay;$('back').onclick=()=>{exitRenderedPreview();pause();setPos(pos-1/(state.fps||60));};$('forward').onclick=()=>{exitRenderedPreview();pause();setPos(pos+1/(state.fps||60));};
+ $('timelineFps').onchange=e=>{const n=Math.min(240,Math.max(1,Math.round(Number(e.target.value)||60)));remember();state.fps=n;e.target.value=n;$('fps').value=n;dirty();};
  $('zoom').oninput=e=>{scale=Number(e.target.value);renderTimeline();};
  $('aspect').onchange=e=>{remember();state.aspect=e.target.value;refresh();};
  $('save').onclick=saveProject;$('load').onclick=loadProject;
  $('projectName').oninput=dirty;
- $('export').onclick=()=>{if(!state.videos.length){toast('Add a video or image first.');return;}$('exportModal').hidden=false;};
+ $('export').onclick=()=>{if(!state.videos.length){toast('Add a video or image first.');return;}$('fps').value=state.fps||60;$('exportModal').hidden=false;};
  $('closeExport').onclick=closeExport;$('startExport').onclick=startExport;
  $('cancelExport').onclick=async()=>{if(jobId){try{await api('cancel',params({id:jobId}));$('jobStatus').textContent='Canceling…';}catch(e){toast(e.message);}}};
  $('quit').onclick=async()=>{if(jobId||importing){toast('Finish the current operation before closing.');return;}
@@ -644,7 +647,7 @@ function init(){
   else if(!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='n'){$('tool-snap').click();}
   else if(e.key==='['||e.key===']'){e.preventDefault();jumpMarker(e.key===']'?1:-1);}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected();}
-  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause();setPos(pos+(e.key==='ArrowLeft'?-1:1)/30);}
+   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause();setPos(pos+(e.key==='ArrowLeft'?-1:1)/(state.fps||60));}
  });
  window.addEventListener('resize',()=>renderTimeline());
  renderCategories();refresh();requestAnimationFrame(tick);

@@ -1,61 +1,23 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#161b20"><meta name="description" content="AirClip Studio — local video editing for desktop and mobile.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161b20"><title>Air Creative Suite</title>
 <link rel="icon" href="assets/airclip-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/airclip-icon.png"><link rel="stylesheet" href="site.css">
-<title>AirClip Studio</title>
-</head><body>
-<header class="nav"><a class="brand" href="#home"><img src="assets/airclip-icon.png" alt=""><b>AirClip</b><span>STUDIO</span></a>
-<nav aria-label="Main navigation"><a href="#home">Home</a><a href="#library">My clips</a><a href="#downloads">Downloads</a><a href="#device">Device check</a></nav>
-<button id="install" class="outline" hidden>Install app</button></header>
-<main>
-<div id="homeView">
- <section id="home" class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> AIRCLIP STUDIO</div>
- <h1>Your clips.<br><em>Your space.</em></h1>
- <p>Trim, slow down and export videos right on your device. Your clip library stays in your browser.</p>
- <div class="actions"><button id="importHero" class="primary">＋ Import a clip</button><a class="outline" href="#downloads">Get AirClip ↓</a></div>
- <div class="privacy"><span>◈</span> Local editing · No account needed</div></div>
- <div class="hero-art"><div class="halo"></div><img src="assets/airclip-logo.png" alt="AirClip watercolor cloud logo"></div>
- </section>
- <section id="library" class="section"><div class="section-head"><div><div class="eyebrow">ON THIS DEVICE</div><h2>My clips</h2></div>
- <button id="importLibrary" class="outline">＋ Import clip</button></div>
- <p class="sub">Clips are stored in this browser on this device. Clearing site data removes them.</p>
- <div id="clipGrid" class="grid"></div><div id="empty" class="empty"><b>✧</b><strong>Your library is empty</strong><span>Import a video to start editing.</span></div></section>
- <section id="downloads" class="section"><div class="eyebrow">GET AIRCLIP</div><h2>Choose your platform</h2>
- <p class="sub">Desktop and Android installers, plus the installable web editor.</p>
- <div class="platforms">
-  <article><span class="platform-icon">⊞</span><h3>Windows</h3><p>Full Studio editor with timeline, effects and optical-flow rendering.</p><a class="primary" href="https://github.com/airclip-project/airclip-studio/releases/latest/download/AirClip-Windows-Setup.exe" download>Download setup</a><small>Windows 64-bit · Setup 1.4.1 · Unsigned</small></article>
-  <article><span class="platform-icon">▣</span><h3>Android</h3><p>Mobile editor for phones and tablets. Download the APK directly.</p><a class="primary" href="https://github.com/airclip-project/airclip-studio/releases/latest/download/AirClip-Android.apk" download>Download APK</a><small>Android 8+ · 1.3.1 · Signed test build</small></article>
-  <article><span class="platform-icon">◈</span><h3>macOS &amp; Linux</h3><p>Use the installable web editor in a supported browser.</p><button class="outline webInstall">Install web app</button><small>Web app · Works offline after first visit</small></article>
-  <article><span class="platform-icon">▯</span><h3>iPhone &amp; iPad</h3><p>Open in Safari, then Share → Add to Home Screen.</p><button class="outline iosHelp">Installation steps</button><small>Web app · No IPA available</small></article>
- </div><p class="sub">Web editing features and export formats depend on your browser. The web app checks for updates when online.</p>
- </section>
- <section id="device" class="section"><div class="section-head"><div><div class="eyebrow">LOCAL DIAGNOSTICS</div><h2>Device check</h2></div><button id="runCheck" class="outline">Run check</button></div>
- <p class="sub">A quick browser-based estimate of editing performance. Results stay on this device.</p>
- <div id="specs" class="specs"></div>
- <div id="checkResult" class="check" role="status">Run a short preview and recording test to get an editing recommendation.</div>
- <div id="checkMetrics" class="metrics" hidden></div></section>
-</div>
-<section id="editorView" class="section editor" hidden>
- <div class="section-head"><div><div class="eyebrow">WEB EDITOR</div><h2 id="editTitle">Clip editor</h2></div><button id="backHome" class="outline">← My clips</button></div>
- <div class="edit-layout"><div><video id="sourceVideo" controls playsinline></video><canvas id="renderCanvas" hidden></canvas></div>
- <div class="settings"><label>Clip name<input id="clipName"></label>
- <label>Trim start (seconds)<input id="trimStart" type="number" min="0" step=".1"></label>
- <label>Trim end (seconds)<input id="trimEnd" type="number" min="0" step=".1"></label>
- <label>Speed<select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>
- <label>Resolution<select id="height"><option value="1080">1080p</option><option value="720">720p</option></select></label>
- <label>Frame rate<select id="fps"><option value="60">60 fps</option><option value="30">30 fps</option></select></label>
- <label class="inline"><input id="blend" type="checkbox" checked> Blend frames for slow motion</label>
- <button id="saveEdit" class="outline">Save settings</button><button id="export" class="primary">Export video</button>
- <small>Web exports are rendered locally in real time, without audio.</small></div></div>
- <div id="renderStatus" class="check" role="status" hidden></div>
- <button id="cancelRender" class="outline" hidden>Cancel export</button>
-</section>
-</main>
-<input id="fileInput" type="file" accept="video/*" multiple hidden>
-<div id="notice" class="notice" role="alert" hidden><span id="noticeText"></span><button id="dismissNotice" aria-label="Dismiss">×</button></div>
-<dialog id="helpDialog"><h2>Install AirClip</h2><p id="helpText"></p><button id="closeHelp" class="primary">Got it</button></dialog>
-<footer>AirClip Studio <span>Local-first video editing</span></footer>
-<script src="app.js"></script>
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="suite.css"></head>
+<body><header class="nav"><a class="brand" href="index.html"><img src="assets/airclip-mark.png" alt=""><b>Air Creative</b><span>SUITE</span></a>
+<nav><a href="#apps">Apps</a><a href="clip.html#downloads">Downloads</a><a href="clip.html#device">Device check</a><a href="https://github.com/airclip-project/airclip-studio">GitHub ↗</a></nav></header>
+<main><section class="suite-hero"><div><div class="eyebrow">AIR CREATIVE SUITE</div><h1>Make more<br><em>with Air.</em></h1>
+<p>Video, photos, sound and design in one creative workspace. Open a tool and keep your work on your device.</p>
+<a class="primary" href="#apps">Explore the apps ↓</a></div><img src="assets/airclip-logo.png" alt="AirClip watercolor cloud logo"></section>
+<section id="apps" class="section"><div class="eyebrow">CREATIVE APPS</div><h2>Choose your workspace</h2>
+<div class="suite-grid">
+<a class="suite-card" href="clip.html"><img src="assets/airclip-cloud.svg" alt=""><h3>AirClip</h3><p>Video timelines, effects and exports.</p><span>Open editor →</span></a>
+<a class="suite-card" href="photo.html"><img src="assets/airphoto-cloud.svg" alt=""><h3>AirPhoto</h3><p>Crop, rotate and adjust photos.</p><span>Open photo editor →</span></a>
+<a class="suite-card" href="audio.html"><img src="assets/airaudio-cloud.svg" alt=""><h3>AirAudio</h3><p>Trim audio and adjust volume.</p><span>Open audio editor →</span></a>
+<a class="suite-card" href="design.html"><img src="assets/airdesign-cloud.svg" alt=""><h3>AirDesign</h3><p>Create text posters and graphics.</p><span>Open design studio →</span></a>
+</div></section>
+<section class="section"><div class="eyebrow">DESKTOP & MOBILE</div><h2>Get AirClip</h2>
+<p class="sub">Windows and Android downloads are available on GitHub. All four web tools run in a supported browser.</p>
+<div class="actions"><a class="primary" href="clip.html#downloads">Download options</a><a class="outline" href="https://github.com/airclip-project/airclip-studio">View source on GitHub ↗</a></div></section></main>
+<footer>Air Creative Suite <span>Local-first creative tools</span></footer>
+<script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').then(r=>{const check=()=>r.update().catch(()=>{});window.addEventListener('online',check);check();}).catch(()=>{});</script>
 </body></html>

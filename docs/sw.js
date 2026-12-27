@@ -1,6 +1,8 @@
 'use strict';
-const CACHE='airclip-shell-e7fbfd6d77d0';
-const SHELL=['./','index.html','site.css','app.js','manifest.webmanifest',
+const CACHE='airclip-shell-11c07e2d9c58';
+const SHELL=['./','index.html','clip.html','photo.html','audio.html','design.html','suite.css','suite.js',
+ 'assets/airclip-cloud.svg','assets/airphoto-cloud.svg','assets/airaudio-cloud.svg','assets/airdesign-cloud.svg',
+ 'site.css','app.js','manifest.webmanifest',
  'assets/airclip-logo.png','assets/airclip-icon.png','assets/airclip-mark.png',
  'assets/icon-192.png','assets/icon-512.png'];
 self.addEventListener('install',e=>{
@@ -14,7 +16,7 @@ self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);
  if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname)||u.pathname.includes('/downloads/'))return;
  if(r.mode==='navigate'){
-  e.respondWith(fetch(r).catch(()=>caches.match('index.html').then(v=>v||caches.match('./'))));return;
+  e.respondWith(fetch(r).catch(()=>caches.match(r,{ignoreSearch:true}).then(v=>v||caches.match('index.html'))));return;
  }
  e.respondWith(caches.match(r).then(v=>v||fetch(r)));
 });

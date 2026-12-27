@@ -72,14 +72,15 @@ async function openEditor(clipId){
  const c=await store('readonly',s=>s.get(clipId));if(!c)throw Error('Clip not found.');
  active=c;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(c.file);video.src=objectUrl;
  $('editTitle').textContent=c.name;$('clipName').value=c.name;$('trimStart').value=duration(c.start);$('trimEnd').value=duration(c.end);
- $('trimStart').max=c.duration;$('trimEnd').max=c.duration;$('speed').value=c.speed;$('height').value=c.height;$('fps').value=c.fps;$('blend').checked=c.blend;
+ $('trimStart').max=c.duration;$('trimEnd').max=c.duration;$('speed').value=c.speed;$('height').value=c.height;$('fps').value=c.fps;$('aspect').value=c.aspect||'original';$('blend').checked=c.blend;
  $('homeView').hidden=true;$('editorView').hidden=false;$('renderStatus').hidden=true;window.scrollTo(0,0);
 }
 function settings(){
  if(!active)throw Error('Open a clip first.');
  const start=Number($('trimStart').value),end=Number($('trimEnd').value);
  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>active.duration+.05||end<=start)throw Error('Choose a valid trim range.');
- return {name:$('clipName').value.trim()||'Untitled clip',start,end:Math.min(end,active.duration),speed:$('speed').value,height:$('height').value,fps:$('fps').value,blend:$('blend').checked};
+ const fps=Number($('fps').value);if(!Number.isInteger(fps)||fps<1||fps>240)throw Error('Choose a frame rate from 1 to 240.');
+ return {name:$('clipName').value.trim()||'Untitled clip',start,end:Math.min(end,active.duration),speed:$('speed').value,height:$('height').value,fps:String(fps),aspect:$('aspect').value,blend:$('blend').checked};
 }
 async function saveEdit(){
  const next={...active,...settings(),modified:Date.now()};await store('readwrite',s=>s.put(next));active=next;$('editTitle').textContent=next.name;
@@ -103,8 +104,8 @@ async function exportClip(){
   video.pause();if(video.readyState<2)await once(video,'loadeddata');
   if(Math.abs(video.currentTime-opts.start)>.01){const seek=once(video,'seeked');video.currentTime=opts.start;await seek;}
   priorRate=video.playbackRate;video.playbackRate=Number(opts.speed);video.muted=true;
-  const short=Number(opts.height),portrait=video.videoHeight>video.videoWidth;
-  canvas.width=portrait?short:Math.round(short*16/9/2)*2;canvas.height=portrait?Math.round(short*16/9/2)*2:short;
+  const short=Number(opts.height),ratio=opts.aspect==='original'?video.videoWidth/video.videoHeight:opts.aspect.split(':').map(Number).reduce((a,b)=>a/b);
+  canvas.width=ratio>=1?Math.round(short*ratio/2)*2:short;canvas.height=ratio>=1?short:Math.round(short/ratio/2)*2;
   const ctx=canvas.getContext('2d',{alpha:false}),previous=document.createElement('canvas');previous.width=canvas.width;previous.height=canvas.height;
   const prev=previous.getContext('2d',{alpha:false});let lastTime=-1,hasPrevious=false;
   const draw=()=>{
@@ -124,7 +125,7 @@ async function exportClip(){
    if(rec&&rec.state!=='inactive')rec.stop();
   }
   rendering=true;$('cancelRender').hidden=false;$('export').disabled=true;$('backHome').disabled=true;stopRender=()=>finish(true);
-  stream=canvas.captureStream(Number(opts.fps));rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:short===1080?18000000:9000000});
+  stream=canvas.captureStream(Number(opts.fps));rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:Math.min(80000000,Math.round(18000000*(short/1080)**2))});
   const stopped=new Promise((resolve,reject)=>{
    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
    rec.onerror=e=>{finish(true);reject(e.error||Error('Recording failed.'));};

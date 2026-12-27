@@ -1,8 +1,8 @@
 {
- "name":"AirClip Studio",
- "short_name":"AirClip",
- "description":"Local video editing and clip library",
- "start_url":"./#home",
+ "name":"Air Creative Suite",
+ "short_name":"Air Creative",
+ "description":"Local video, photo, audio and design tools",
+ "start_url":"./",
  "scope":"./",
  "display":"standalone",
  "background_color":"#14191e",
