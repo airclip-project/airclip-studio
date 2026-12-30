@@ -30,6 +30,6 @@ $key=Join-Path $PSScriptRoot 'airclip-test-key.jks'
 if(!(Test-Path $key)){
     Invoke-BuildStep "$jdk/bin/keytool.exe" @('-genkeypair','-keystore',$key,'-storepass','android','-keypass','android','-alias','airclip','-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=AirClip Test')
 }
-$apk=Join-Path $build 'AirClip-Android-1.3.1.apk'
+$apk=Join-Path $build 'AirClip-Android-1.6.0.apk'
 Invoke-BuildStep "$jdk/bin/java.exe" @('-jar',"$tools/lib/apksigner.jar",'sign','--ks',$key,'--ks-key-alias','airclip','--ks-pass','pass:android','--key-pass','pass:android','--out',$apk,$aligned)
 Invoke-BuildStep "$jdk/bin/java.exe" @('-jar',"$tools/lib/apksigner.jar",'verify','--verbose',$apk)

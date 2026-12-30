@@ -137,8 +137,10 @@ public class MainActivity extends Activity {
             watchSeek(end,n->{double t=Math.max(n,project.optDouble("start",0)+.05);set(project,"end",Math.min(duration,t));if(video!=null)video.seekTo((int)(Math.min(duration,t)*1000));},duration);
         }
         choose(settings,"Speed","speed",new String[]{"0.25×","0.5×","1×","2×"},new double[]{.25,.5,1,2});
-        choose(settings,"Resolution","height",new String[]{"1080p","720p"},new double[]{1080,720});
-        choose(settings,"Frame rate","fps",new String[]{"60 fps","30 fps"},new double[]{60,30});
+        choose(settings,"Resolution","height",new String[]{"1080p","720p","1440p","2160p"},new double[]{1080,720,1440,2160});
+        choose(settings,"Frame rate","fps",new String[]{"30 fps","60 fps","120 fps","240 fps"},new double[]{30,60,120,240});
+        choose(settings,"Aspect ratio","aspect",new String[]{"16:9","9:16","1:1","4:3"},new double[]{0,1,2,3});
+        Switch auto=new Switch(this);auto.setText("Auto-render after import");auto.setTextColor(FG);auto.setChecked(getPreferences(0).getBoolean("auto_render",true));auto.setOnCheckedChangeListener((v,on)->getPreferences(0).edit().putBoolean("auto_render",on).apply());wide(settings,auto);
         gap(settings,10);
         Button out=button("Export MP4",true,()->{if(!exporting&&project.has("uri"))exportFile();else toast("Import a video first.");});wide(settings,out);
         wide(settings,text("Blended frames for slow motion. AAC audio is kept at 1× when available.",12,MUTED));
@@ -166,7 +168,7 @@ public class MainActivity extends Activity {
                 MediaMetadataRetriever r=new MediaMetadataRetriever();r.setDataSource(this,uri);
                 double dur=Double.parseDouble(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION))/1000;r.release();
                 if(dur<=0)throw new IllegalArgumentException();
-                set(project,"uri",uri.toString());set(project,"duration",dur);set(project,"start",0);set(project,"end",dur);makeCover(project,uri);editor();
+                set(project,"uri",uri.toString());set(project,"duration",dur);set(project,"start",0);set(project,"end",dur);makeCover(project,uri);editor();if(getPreferences(0).getBoolean("auto_render",true))exportFile();
             }catch(Exception e){toast("Could not read this video.");}
         }else if(req==EXPORT)runExport(uri);
     }

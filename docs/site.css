@@ -17,6 +17,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(48px,7vw,105px);line-height:1.01;letter-s
 dialog{max-width:min(440px,90vw);border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:24px}dialog p{margin:12px 0 18px;color:var(--muted)}dialog::backdrop{background:#05080bb0}
 .notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;max-width:90vw;background:#29353d;border:1px solid #536872;border-radius:12px;padding:10px 12px;color:var(--text);box-shadow:0 10px 35px #0008}.notice button{padding:4px 9px;background:transparent;color:var(--text);font-size:20px}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.auto-render{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:12px 0 18px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.auto-render input{accent-color:var(--accent);width:18px;height:18px}.auto-render small{color:var(--muted)}
 .metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.metric b,.metric small{display:block}.metric b{font-size:21px;color:var(--text)}.metric small{font-size:12px;color:var(--muted)}
 #checkResult.good{background:#203931}.check.busy{border-color:var(--accent)}
 footer{padding:24px 5vw 35px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:10px}

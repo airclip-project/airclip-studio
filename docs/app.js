@@ -55,6 +55,9 @@ async function library(){
 let noticeTimer;
 function showError(e){$('noticeText').textContent=e.message||String(e);$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,10000);}
 $('dismissNotice').onclick=()=>$('notice').hidden=true;
+const autoRenderKey='airclip-auto-render';
+$('autoRender').checked=localStorage.getItem(autoRenderKey)!=='off';
+$('autoRender').onchange=e=>localStorage.setItem(autoRenderKey,e.target.checked?'on':'off');
 async function importFiles(files){
  if(!files.length)return;
  try{
@@ -67,6 +70,10 @@ async function importFiles(files){
    await store('readwrite',s=>s.put(clip));
   }
  }catch(e){showError(e);}finally{$('fileInput').value='';await library().catch(showError);location.hash='library';}
+ if($('autoRender').checked&&files.length){
+  try{const clips=await store('readonly',s=>s.getAll());clips.sort((a,b)=>b.modified-a.modified);if(clips[0]){await openEditor(clips[0].id);await exportClip();}}
+  catch(e){showError(e);}
+ }
 }
 async function openEditor(clipId){
  const c=await store('readonly',s=>s.get(clipId));if(!c)throw Error('Clip not found.');
