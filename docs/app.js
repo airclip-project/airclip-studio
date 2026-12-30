@@ -241,8 +241,8 @@ for(const name of ['importHero','importLibrary'])$(name).onclick=()=>$('fileInpu
 $('fileInput').onchange=e=>importFiles([...e.target.files]);
 $('backHome').onclick=()=>home().then(activateUpdate).catch(showError);
 $('saveEdit').onclick=()=>saveEdit().then(()=>message('Settings saved on this device.')).catch(showError);
-$('export').onclick=exportClip;$('cancelRender').onclick=()=>stopRender?.();$('runCheck').onclick=benchmark;
+$('export').onclick=exportClip;$('cancelRender').onclick=()=>stopRender?.();
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{if(active){e.preventDefault();home().then(()=>{location.hash=a.hash;document.querySelector(a.hash)?.scrollIntoView();activateUpdate();}).catch(showError);}}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rendering)stopRender?.();});
 window.addEventListener('beforeunload',e=>{if(rendering){e.preventDefault();e.returnValue='';}});
-(async()=>{specs();try{await openDb();await library();}catch(e){$('empty').textContent='Local storage is unavailable. Check browser settings.';}setupUpdates();})();
+(async()=>{try{await openDb();await library();}catch(e){$('empty').textContent='Local storage is unavailable. Check browser settings.';}setupUpdates();})();

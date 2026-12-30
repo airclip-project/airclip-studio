@@ -2,10 +2,12 @@
 
 The GitHub Pages site includes AirClip video editing, AirPhoto photo
 adjustments, AirAudio trimming and WAV export, and AirDesign poster creation.
-The photo, audio and design tools run in the browser and process files locally.
-Their outputs can be downloaded directly.
+The photo, audio and design tools on the suite website are browser apps.
+AirStudio is the native Rust Windows launcher included in Setup 1.6.0. Its
+PDF action opens and resaves a selected PDF file. Additional native suite
+applications are not included yet.
 
-Windows Setup 1.5.0 includes timeline FPS settings from 1 to 240, additional
+Windows Setup 1.6.0 includes AirStudio and timeline FPS settings from 1 to 240, additional
 aspect ratios and export sizes through 8K. High settings can require substantial
 time, memory and storage. Frame interpolation is needed to synthesize frames
 when slowing footage beyond its recorded frame rate.

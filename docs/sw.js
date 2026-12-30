@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='airclip-shell-11c07e2d9c58';
+const CACHE='airclip-shell-16af65a6c929';
 const SHELL=['./','index.html','clip.html','photo.html','audio.html','design.html','suite.css','suite.js',
  'assets/airclip-cloud.svg','assets/airphoto-cloud.svg','assets/airaudio-cloud.svg','assets/airdesign-cloud.svg',
  'site.css','app.js','manifest.webmanifest',

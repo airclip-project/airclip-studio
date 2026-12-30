@@ -74,7 +74,7 @@ fn register(dir:&Path){unsafe{
 }}
 fn install_dir()->Result<PathBuf,String>{std::env::var_os("LOCALAPPDATA").map(|p|PathBuf::from(p).join("Programs").join("AirClip")).ok_or("Local application folder unavailable.".into())}
 fn temp()->Result<PathBuf,String>{let n=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();let p=std::env::temp_dir().join(format!("AirClipSetup-{}-{n}",std::process::id()));fs::create_dir(&p).map_err(|e|e.to_string())?;Ok(p)}
-const FILES:&[&str]=&["AirClip.exe","Uninstall.exe","README.md","tools/ffmpeg.exe","tools/ffprobe.exe","tools/FFmpeg-LICENSE.txt","source/main.rs","source/index.html","source/studio.css","source/studio.js","source/installer.rs","source/airclip-logo.png","source/airclip-mark.png","source/airclip-icon.png","source/airclip.ico","source/app.rc","source/make-logo.ps1"];
+const FILES:&[&str]=&["AirClip.exe","Uninstall.exe","README.md","tools/AirStudio.exe","tools/ffmpeg.exe","tools/ffprobe.exe","tools/FFmpeg-LICENSE.txt","source/main.rs","source/index.html","source/studio.css","source/studio.js","source/installer.rs","source/airclip-logo.png","source/airclip-mark.png","source/airclip-icon.png","source/airclip.ico","source/app.rc","source/make-logo.ps1"];
 #[cfg(not(uninstaller))]
 static PAYLOAD:&[u8]=include_bytes!("payload.zip");
 #[cfg(not(uninstaller))]

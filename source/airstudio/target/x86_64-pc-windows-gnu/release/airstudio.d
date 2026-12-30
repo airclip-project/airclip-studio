@@ -1,0 +1,1 @@
+C:\Users\Ziyad\Documents\Codex\2026-12-26\go\work\github-airclip\source\airstudio\target\x86_64-pc-windows-gnu\release\airstudio.exe: C:\Users\Ziyad\Documents\Codex\2026-12-26\go\work\github-airclip\source\airstudio\src\main.rs
